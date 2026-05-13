@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Дашборд студента - Электронная зачётная книжка{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">
+        <i class="fas fa-chart-line"></i> Добро пожаловать, {{ user.get_full_name|default:user.username }}!
+    </h2>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ average_grade }}</div>
+                <div class="stat-label">
+                    <i class="fas fa-star"></i> Средний балл
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ academic_status }}</div>
+                <div class="stat-label">
+                    <i class="fas fa-award"></i> Статус
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                {% if student_group %}
+                    <div class="stat-value">{{ student_group.name }}</div>
+                    <div class="stat-label">
+                        <i class="fas fa-users"></i> Группа
+                    </div>
+                {% else %}
+                    <div style="font-size: 0.95rem; color: #64748b;">
+                        <i class="fas fa-info-circle"></i> Группа не назначена
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ user.student_groups.count }}</div>
+                <div class="stat-label">
+                    <i class="fas fa-book"></i> Дисциплин
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grades by Semester -->
+    <div class="row">
+        <div class="col-12">
+            <h3 class="mb-3">
+                <i class="fas fa-book-open"></i> Мои оценки по семестрам
+            </h3>
+
+            {% if grades_by_semester %}
+                <div class="accordion" id="accordionSemesters">
+                    {% for semester, disciplines in grades_by_semester.items %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button {% if forloop.first %}{% else %}collapsed{% endif %}"
+                                        type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#collapse{{ semester }}">
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    <strong>Семестр {{ semester }}</strong>
+                                    <span class="badge bg-primary ms-auto">{{ disciplines|length }} дисциплин</span>
+                                </button>
+                            </h2>
+                            <div id="collapse{{ semester }}"
+                                 class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+                                 data-bs-parent="#accordionSemesters">
+                                <div class="accordion-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Дисциплина</th>
+                                                    <th>Код</th>
+                                                    <th>Текущая оценка</th>
+                                                    <th>Экзамен</th>
+                                                    <th>Статус</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for grade_data in disciplines %}
+                                                    <tr>
+                                                        <td>
+                                                            <strong>{{ grade_data.discipline.name }}</strong>
+                                                        </td>
+                                                        <td>
+                                                            <code>{{ grade_data.discipline.code }}</code>
+                                                        </td>
+                                                        <td>
+                                                            {% if grade_data.grade and not grade_data.is_exam %}
+                                                                <span class="badge bg-info">
+                                                                    {{ grade_data.grade.grade }}
+                                                                </span>
+                                                            {% else %}
+                                                                <span class="text-muted">—</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            {% if grade_data.grade and grade_data.is_exam %}
+                                                                <span class="badge bg-success">
+                                                                    {{ grade_data.grade.grade }}
+                                                                </span>
+                                                            {% else %}
+                                                                <span class="text-muted">—</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            {% if grade_data.grade %}
+                                                                {% if grade_data.grade.grade >= 3 %}
+                                                                    <span class="badge bg-success">Зачёт</span>
+                                                                {% else %}
+                                                                    <span class="badge bg-danger">Незачёт</span>
+                                                                {% endif %}
+                                                            {% else %}
+                                                                <span class="badge bg-warning">Не оценено</span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Информация:</strong> У вас пока нет назначенных дисциплин или оценок.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="{% url 'core:student_grades' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-eye"></i> Подробный просмотр оценок
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

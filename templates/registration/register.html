@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация - Электронная зачётная книжка{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h3 class="card-title mb-4 text-center">
+                        <i class="fas fa-user-plus"></i> Создать аккаунт
+                    </h3>
+
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.username.id_for_label }}" class="form-label">
+                                <i class="fas fa-user"></i> Имя пользователя
+                            </label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.username.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">
+                                <i class="fas fa-envelope"></i> Электронная почта
+                            </label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                                        <i class="fas fa-name"></i> Имя
+                                    </label>
+                                    {{ form.first_name }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                                        <i class="fas fa-name"></i> Фамилия
+                                    </label>
+                                    {{ form.last_name }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.role.id_for_label }}" class="form-label">
+                                <i class="fas fa-users"></i> Роль
+                            </label>
+                            {{ form.role }}
+                            <small class="form-text text-muted d-block mt-1">
+                                Выберите вашу роль в системе
+                            </small>
+                            {% if form.role.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.role.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3" id="group-field" style="display: none;">
+                            <label for="{{ form.academic_group.id_for_label }}" class="form-label">
+                                <i class="fas fa-layer-group"></i> Группа
+                            </label>
+                            {{ form.academic_group }}
+                            <small class="form-text text-muted d-block mt-1">
+                                Выберите вашу учебную группу
+                            </small>
+                            {% if form.academic_group.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.academic_group.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.password1.id_for_label }}" class="form-label">
+                                <i class="fas fa-lock"></i> Пароль
+                            </label>
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.password1.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.password2.id_for_label }}" class="form-label">
+                                <i class="fas fa-lock"></i> Подтверждение пароля
+                            </label>
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.password2.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                            <i class="fas fa-check"></i> Зарегистрироваться
+                        </button>
+                    </form>
+
+                    <hr>
+                    <p class="text-center text-muted mb-0">
+                        Уже есть аккаунт?
+                        <a href="{% url 'core:login' %}" class="text-primary fw-semibold">Войдите здесь</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const roleField = document.getElementById('{{ form.role.id_for_label }}');
+        const groupField = document.getElementById('group-field');
+
+        const toggleGroupField = () => {
+            if (!roleField || !groupField) {
+                return;
+            }
+            const isStudent = roleField.value === 'student';
+            groupField.style.display = isStudent ? 'block' : 'none';
+        };
+
+        if (roleField) {
+            roleField.addEventListener('change', toggleGroupField);
+            toggleGroupField();
+        }
+    });
+</script>
+{% endblock %}

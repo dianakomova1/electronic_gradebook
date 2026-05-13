@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои оценки - Электронная зачётная книжка{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">
+        <i class="fas fa-star"></i> Мои оценки
+    </h2>
+
+    <!-- Semester Filter -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label">Выберите семестры:</label>
+                    <div class="form-check form-check-inline">
+                        {% for semester_choice in all_semesters %}
+                            <input class="form-check-input" type="checkbox" name="semester"
+                                   value="{{ semester_choice.0 }}" id="semester_{{ semester_choice.0 }}"
+                                   {% if semester_choice.0 in selected_semesters %}checked{% endif %}>
+                            <label class="form-check-label" for="semester_{{ semester_choice.0 }}">
+                                {{ semester_choice.1 }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter"></i> Применить
+                    </button>
+                    <a href="{% url 'core:student_grades' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Очистить
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Grades Table -->
+    {% if grades_by_semester %}
+        <div class="row">
+            <div class="col-12">
+                {% for semester, disciplines in grades_by_semester.items %}
+                    <div class="card shadow-sm mb-3">
+                        <div class="card-header bg-primary bg-opacity-10">
+                            <h5 class="mb-0">
+                                <i class="fas fa-calendar"></i> Семестр {{ semester }}
+                                <span class="badge bg-primary float-end">{{ disciplines|length }} дисциплин</span>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th width="40%">Дисциплина</th>
+                                            <th width="10%">Код</th>
+                                            <th width="10%">Часов</th>
+                                            <th width="10%">Кредиты</th>
+                                            <th width="10%">Текущая</th>
+                                            <th width="10%">Экзамен</th>
+                                            <th width="10%">Статус</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for grade_data in disciplines %}
+                                            <tr>
+                                                <td>
+                                                    <strong>{{ grade_data.discipline.name }}</strong>
+                                                    {% if grade_data.discipline.is_exam %}
+                                                        <br><small class="text-muted">
+                                                            <i class="fas fa-file-alt"></i> С экзаменом
+                                                        </small>
+                                                    {% endif %}
+                                                    {% if grade_data.discipline.is_credit %}
+                                                        <br><small class="text-muted">
+                                                            <i class="fas fa-check"></i> С зачётом
+                                                        </small>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <code class="bg-light p-2 rounded">{{ grade_data.discipline.code }}</code>
+                                                </td>
+                                                <td>{{ grade_data.discipline.hours }}</td>
+                                                <td>{{ grade_data.discipline.credits }}</td>
+                                                <td>
+                                                    {% for g in disciplines %}
+                                                        {% if g.grade and not g.is_exam and g.discipline == grade_data.discipline %}
+                                                            {% if g.grade.grade == 5 %}
+                                                                <span class="badge bg-success">{{ g.grade.grade }}</span>
+                                                            {% elif g.grade.grade == 4 %}
+                                                                <span class="badge bg-info">{{ g.grade.grade }}</span>
+                                                            {% elif g.grade.grade == 3 %}
+                                                                <span class="badge bg-warning">{{ g.grade.grade }}</span>
+                                                            {% elif g.grade.grade >= 1 %}
+                                                                <span class="badge bg-danger">{{ g.grade.grade }}</span>
+                                                            {% endif %}
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                    {% if not grade_data.grade or grade_data.is_exam %}
+                                                        <span class="text-muted">—</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% for g in disciplines %}
+                                                        {% if g.grade and g.is_exam and g.discipline == grade_data.discipline %}
+                                                            {% if g.grade.grade == 5 %}
+                                                                <span class="badge bg-success">{{ g.grade.grade }}</span>
+                                                            {% elif g.grade.grade == 4 %}
+                                                                <span class="badge bg-info">{{ g.grade.grade }}</span>
+                                                            {% elif g.grade.grade == 3 %}
+                                                                <span class="badge bg-warning">{{ g.grade.grade }}</span>
+                                                            {% elif g.grade.grade >= 1 %}
+                                                                <span class="badge bg-danger">{{ g.grade.grade }}</span>
+                                                            {% endif %}
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                    {% if not grade_data.grade or not grade_data.is_exam %}
+                                                        <span class="text-muted">—</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if grade_data.grade %}
+                                                        {% if grade_data.grade.grade >= 3 %}
+                                                            <span class="badge bg-success">
+                                                                <i class="fas fa-check"></i> Зачёт
+                                                            </span>
+                                                        {% else %}
+                                                            <span class="badge bg-danger">
+                                                                <i class="fas fa-times"></i> Незачёт
+                                                            </span>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <span class="badge bg-secondary">
+                                                            <i class="fas fa-clock"></i> Ожидание
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            <strong>Информация:</strong> Нет оценок по выбранным семестрам.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

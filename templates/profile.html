@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Мой профиль - Электронная зачётная книжка{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h2 class="mb-4">
+                <i class="fas fa-user-circle"></i> Мой профиль
+            </h2>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <div class="mb-3">
+                                    {% if user.profile_image %}
+                                        <img src="{{ user.profile_image.url }}" class="img-fluid rounded-circle"
+                                             style="max-width: 150px; border: 3px solid #e2e8f0;">
+                                    {% else %}
+                                        <i class="fas fa-user-circle"
+                                           style="font-size: 150px; color: #cbd5e1;"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="mb-3">
+                                    <label for="{{ form.profile_image.id_for_label }}" class="form-label">
+                                        Фото профиля
+                                    </label>
+                                    {{ form.profile_image }}
+                                    <small class="form-text text-muted">JPG, PNG до 5МБ</small>
+                                </div>
+                            </div>
+
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label for="{{ form.username.id_for_label }}" class="form-label">
+                                        <i class="fas fa-user"></i> Имя пользователя
+                                    </label>
+                                    {{ form.username }}
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                                                Имя
+                                            </label>
+                                            {{ form.first_name }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                                                Фамилия
+                                            </label>
+                                            {{ form.last_name }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label">
+                                        <i class="fas fa-envelope"></i> Электронная почта
+                                    </label>
+                                    {{ form.email }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ form.phone.id_for_label }}" class="form-label">
+                                        <i class="fas fa-phone"></i> Номер телефона
+                                    </label>
+                                    {{ form.phone }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ form.role.id_for_label }}" class="form-label">
+                                        <i class="fas fa-badge"></i> Роль
+                                    </label>
+                                    {{ form.role }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-save"></i> Сохранить изменения
+                            </button>
+                            <a href="{% url 'core:index' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left"></i> Назад
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

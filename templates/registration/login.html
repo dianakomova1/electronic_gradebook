@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Вход - Электронная зачётная книжка{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h3 class="card-title mb-4 text-center">
+                        <i class="fas fa-sign-in-alt"></i> Вход в систему
+                    </h3>
+
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label">
+                                <i class="fas fa-user"></i> Имя пользователя
+                            </label>
+                            <input type="text" class="form-control" id="id_username" name="username"
+                                   placeholder="Введите ваше имя пользователя" required autofocus>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_password" class="form-label">
+                                <i class="fas fa-lock"></i> Пароль
+                            </label>
+                            <input type="password" class="form-control" id="id_password" name="password"
+                                   placeholder="Введите пароль" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+                            <i class="fas fa-arrow-right"></i> Войти
+                        </button>
+                    </form>
+
+                    <hr>
+                    <p class="text-center text-muted mb-0">
+                        Нет аккаунта?
+                        <a href="{% url 'core:register' %}" class="text-primary fw-semibold">Зарегистрируйтесь</a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-4 p-3 bg-info bg-opacity-10 rounded text-info small">
+                <i class="fas fa-info-circle"></i>
+                <strong>Для тестирования:</strong><br>
+                Админ: admin / admin123<br>
+                Студент: student1 / 12345678<br>
+                Учитель: teacher1 / 12345678
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

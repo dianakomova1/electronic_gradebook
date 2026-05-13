@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Дашборд преподавателя - Электронная зачётная книжка{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">
+        <i class="fas fa-chart-bar"></i> Дашборд преподавателя
+    </h2>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ statistics.total_disciplines }}</div>
+                <div class="stat-label">
+                    <i class="fas fa-book"></i> Дисциплин
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ statistics.students_taught }}</div>
+                <div class="stat-label">
+                    <i class="fas fa-users"></i> Студентов
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ statistics.total_grades_given }}</div>
+                <div class="stat-label">
+                    <i class="fas fa-star"></i> Оценок выставлено
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ statistics.average_grade_given|floatformat:2 }}</div>
+                <div class="stat-label">
+                    <i class="fas fa-chart-line"></i> Средняя оценка
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Actions -->
+    <div class="row">
+        <div class="col-12">
+            <h3 class="mb-3">
+                <i class="fas fa-tasks"></i> Управление оценками
+            </h3>
+
+            {% if groups %}
+                <div class="row">
+                    {% for group in groups %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-users"></i> {{ group.name }}
+                                    </h5>
+                                    <p class="text-muted mb-3">
+                                        <small>
+                                            <strong>Год:</strong> {{ group.academic_year }}<br>
+                                            {% if group.specialization %}
+                                                <strong>Специализация:</strong> {{ group.specialization }}
+                                            {% endif %}
+                                        </small>
+                                    </p>
+                                    <a href="{% url 'core:teacher_grade_entry_group' group.id %}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-edit"></i> Выставить оценки
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Информация:</strong> Вы не назначены на ведение дисциплин ни для одной группы.
+                    Пожалуйста, обратитесь к администратору.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history"></i> Справка
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success"></i>
+                            <strong>Всего выставлено оценок:</strong> {{ statistics.total_grades_given }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-users text-info"></i>
+                            <strong>Преподаёте:</strong> {{ statistics.total_disciplines }} дисциплин {{ statistics.students_taught }} студентам
+                        </li>
+                        <li>
+                            <i class="fas fa-calculator text-warning"></i>
+                            <strong>Средняя оценка ваших студентов:</strong>
+                            <span class="badge bg-warning">{{ statistics.average_grade_given|floatformat:2 }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
