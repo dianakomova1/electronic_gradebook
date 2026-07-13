@@ -10,9 +10,9 @@
 - ✓ 5 моделей: CustomUser, AcademicGroup, StudentGroup, Discipline, GradeRecord
 - ✓ Аутентификация: JWT + Session
 - ✓ Role-based access control (RBAC)
-- ✓ 40+ API endpoints с полной документацией
+- ✓ REST API на Django REST Framework с ViewSets и custom actions
 - ✓ Management command для генерации тестовых данных
-- ✓ Полное покрытие тестами
+- ✓ Базовые тесты моделей, представлений и API
 
 ### ✅ Frontend (Django Templates + Bootstrap 5.3)
 - ✓ 8 HTML шаблонов с современным дизайном
@@ -29,7 +29,7 @@
 - ✓ .env конфигурация
 - ✓ Settings.py с лучшими практиками
 - ✓ Security middleware
-- ✓ CORS готов к развёртыванию
+- ✓ JWT и session authentication
 
 ### ✅ Документация
 - ✓ README.md (10KB) с полной документацией
@@ -98,7 +98,7 @@ electronic_gradebook/
 | Python файлов | 27 |
 | HTML шаблонов | 8 |
 | Моделей данных | 5 |
-| API endpoints | 40+ |
+| API | 5 ViewSets и дополнительные actions |
 | ViewSets | 5 |
 | Serializers | 8 |
 | Тестовых файлов | 2 |
@@ -216,7 +216,7 @@ requests==2.31.0
 
 ## ✨ Особенности
 
-✅ **Production-ready код**
+✅ **Учебный код с разделением ответственности**
 - Clean code с type hints
 - Docstrings на всех функциях
 - Error handling везде
