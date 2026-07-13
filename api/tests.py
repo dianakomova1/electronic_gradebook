@@ -31,12 +31,13 @@ class UserAPITest(APITestCase):
             'email': 'new@example.com',
             'password': 'newpass123',
             'password_confirm': 'newpass123',
-            'role': 'student',
+            'role': 'admin',
             'first_name': 'Test',
             'last_name': 'User',
         }
         response = self.client.post(reverse('api:user-register'), data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(User.objects.get(username='newuser').role, 'student')
 
     def test_get_current_user(self):
         """Test getting current user profile."""
@@ -44,6 +45,17 @@ class UserAPITest(APITestCase):
         response = self.client.get(reverse('api:user-me'))
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['username'], 'testuser')
+
+    def test_user_cannot_change_own_role(self):
+        self.client.force_authenticate(user=self.user)
+        response = self.client.patch(
+            reverse('api:user-detail', kwargs={'pk': self.user.pk}),
+            {'role': 'teacher'},
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.role, 'student')
 
 
 class DisciplineAPITest(APITestCase):
@@ -143,3 +155,14 @@ class GradeRecordAPITest(APITestCase):
         }
         response = self.client.post(reverse('api:grade-list'), data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_student_cannot_create_grade(self):
+        self.client.force_authenticate(user=self.student)
+        response = self.client.post(reverse('api:grade-list'), {
+            'student': self.student.id,
+            'discipline': self.discipline.id,
+            'grade': 4,
+            'is_exam': False,
+        })
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

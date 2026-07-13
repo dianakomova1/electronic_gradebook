@@ -10,22 +10,13 @@ from .models import CustomUser, GradeRecord, Discipline, StudentGroup, AcademicG
 
 
 class CustomUserCreationForm(UserCreationForm):
-    """Form for creating new users with role selection."""
+    """Public registration form that always creates a student account."""
 
     academic_group = forms.ModelChoiceField(
         queryset=AcademicGroup.objects.all(),
         required=False,
         empty_label=_('Выберите группу'),
         label=_('Группа'),
-        widget=forms.Select(attrs={
-            'class': 'form-control',
-        })
-    )
-
-    role = forms.ChoiceField(
-        choices=CustomUser.ROLE_CHOICES,
-        initial='student',
-        label=_('Роль'),
         widget=forms.Select(attrs={
             'class': 'form-control',
         })
@@ -38,7 +29,6 @@ class CustomUserCreationForm(UserCreationForm):
             'email',
             'first_name',
             'last_name',
-            'role',
             'academic_group',
             'password1',
             'password2',
@@ -72,20 +62,21 @@ class CustomUserCreationForm(UserCreationForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        role = cleaned_data.get('role')
         academic_group = cleaned_data.get('academic_group')
 
-        if role == 'student' and not academic_group:
+        if not academic_group:
             self.add_error('academic_group', _('Для студента необходимо выбрать группу.'))
 
         return cleaned_data
 
     def save(self, commit=True):
-        user = super().save(commit=commit)
+        user = super().save(commit=False)
+        user.role = 'student'
 
         if commit:
+            user.save()
             academic_group = self.cleaned_data.get('academic_group')
-            if user.role == 'student' and academic_group:
+            if academic_group:
                 StudentGroup.objects.create(
                     student=user,
                     group=academic_group,
@@ -100,7 +91,7 @@ class CustomUserChangeForm(UserChangeForm):
 
     class Meta:
         model = CustomUser
-        fields = ('username', 'email', 'first_name', 'last_name', 'phone', 'profile_image', 'role')
+        fields = ('username', 'email', 'first_name', 'last_name', 'phone', 'profile_image')
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
@@ -108,7 +99,6 @@ class CustomUserChangeForm(UserChangeForm):
             'last_name': forms.TextInput(attrs={'class': 'form-control'}),
             'phone': forms.TextInput(attrs={'class': 'form-control'}),
             'profile_image': forms.FileInput(attrs={'class': 'form-control'}),
-            'role': forms.Select(attrs={'class': 'form-control'}),
         }
 
 

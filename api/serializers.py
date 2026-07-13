@@ -23,7 +23,7 @@ class CustomUserSerializer(serializers.ModelSerializer):
             'id', 'username', 'email', 'first_name', 'last_name', 'full_name',
             'role', 'phone', 'profile_image', 'created_at', 'updated_at'
         )
-        read_only_fields = ('id', 'created_at', 'updated_at')
+        read_only_fields = ('id', 'role', 'created_at', 'updated_at')
 
     def get_full_name(self, obj):
         return obj.get_full_name() or obj.username
@@ -39,7 +39,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         model = CustomUser
         fields = (
             'username', 'email', 'password', 'password_confirm',
-            'first_name', 'last_name', 'role'
+            'first_name', 'last_name'
         )
 
     def validate(self, data):
@@ -49,6 +49,7 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data.pop('password_confirm')
+        validated_data['role'] = 'student'
         user = CustomUser.objects.create_user(**validated_data)
         return user
 

@@ -6,6 +6,7 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
 from django.db.models import Avg, Count, Q
 
@@ -210,14 +211,14 @@ class GradeRecordViewSet(viewsets.ModelViewSet):
         if self.request.user.is_teacher():
             serializer.save(teacher=self.request.user)
         else:
-            raise status.HTTP_403_FORBIDDEN
+            raise PermissionDenied('Только преподаватель может выставлять оценки.')
 
     def perform_update(self, serializer):
         """Allow only teacher to update grades."""
         if self.request.user.is_teacher():
             serializer.save()
         else:
-            raise status.HTTP_403_FORBIDDEN
+            raise PermissionDenied('Только преподаватель может изменять оценки.')
 
     @action(detail=False, methods=['get'], permission_classes=[IsStudent])
     def my_grades(self, request):

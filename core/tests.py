@@ -146,7 +146,11 @@ class LoginViewTest(TestCase):
             'username': 'testuser',
             'password': 'testpass123'
         })
-        self.assertRedirects(response, reverse('core:index'))
+        self.assertRedirects(
+            response,
+            reverse('core:index'),
+            fetch_redirect_response=False,
+        )
 
     def test_invalid_login(self):
         response = self.client.post(reverse('core:login'), {
@@ -154,3 +158,52 @@ class LoginViewTest(TestCase):
             'password': 'wrongpassword'
         })
         self.assertEqual(response.status_code, 200)
+
+
+class PublicRoleAssignmentTest(TestCase):
+    """Public forms must never grant privileged roles."""
+
+    def setUp(self):
+        self.client = Client()
+        self.group = AcademicGroup.objects.create(
+            name='ИКБО-14-23',
+            code='IKBO1423',
+            academic_year='2025-2026',
+        )
+
+    def test_registration_always_creates_student(self):
+        response = self.client.post(reverse('core:register'), {
+            'username': 'newuser',
+            'email': 'newuser@example.com',
+            'first_name': 'Диана',
+            'last_name': 'Комова',
+            'role': 'admin',
+            'academic_group': self.group.pk,
+            'password1': 'StrongPassword123!',
+            'password2': 'StrongPassword123!',
+        })
+
+        self.assertRedirects(response, reverse('core:login'))
+        user = CustomUser.objects.get(username='newuser')
+        self.assertEqual(user.role, 'student')
+
+    def test_profile_form_does_not_allow_role_change(self):
+        user = CustomUser.objects.create_user(
+            username='student',
+            password='testpass123',
+            role='student',
+        )
+        self.client.force_login(user)
+
+        response = self.client.post(reverse('core:profile'), {
+            'username': user.username,
+            'email': 'student@example.com',
+            'first_name': 'Диана',
+            'last_name': 'Комова',
+            'phone': '',
+            'role': 'teacher',
+        })
+
+        self.assertRedirects(response, reverse('core:profile'))
+        user.refresh_from_db()
+        self.assertEqual(user.role, 'student')
